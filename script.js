@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://jbvlsqovcoksyuvgeezy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WwlyyJAmtmvlypKQF8TKug_oKApAXGP";
 const TABLE_NAME = "saran_kritik";
 const MAX_ENTRIES = 100;
-
+ 
 const form = document.querySelector("#feedback-form");
 const usernameInput = document.querySelector("#username");
 const typeInput = document.querySelector("#feedback-type");
@@ -17,14 +17,14 @@ const entryCount = document.querySelector("#entry-count");
 const filterInput = document.querySelector("#filter-type");
 const refreshButton = document.querySelector("#refresh-button");
 let feedbackItems = [];
-
+ 
 function isSupabaseConfigured() {
   return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) &&
     !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
     SUPABASE_ANON_KEY.length > 20 &&
     !SUPABASE_ANON_KEY.includes("PASTE_");
 }
-
+ 
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_ANON_KEY,
@@ -32,7 +32,7 @@ function supabaseHeaders(extra = {}) {
     ...extra,
   };
 }
-
+ 
 async function responseError(response) {
   let detail = "";
   try {
@@ -43,16 +43,16 @@ async function responseError(response) {
   }
   return new Error(detail || `Server merespons dengan status ${response.status}.`);
 }
-
+ 
 function renderEntries() {
   const selectedType = filterInput.value;
   const visibleItems = feedbackItems.filter((item) =>
     selectedType === "Semua" || item.jenis === selectedType
   );
-
+ 
   entryCount.textContent = String(feedbackItems.length);
   entriesContainer.replaceChildren();
-
+ 
   if (!visibleItems.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
@@ -68,11 +68,11 @@ function renderEntries() {
     entriesContainer.append(empty);
     return;
   }
-
+ 
   for (const item of visibleItems) {
     const article = document.createElement("article");
     article.className = "entry";
-
+ 
     const top = document.createElement("div");
     top.className = "entry-top";
     const author = document.createElement("div");
@@ -84,16 +84,24 @@ function renderEntries() {
     const name = document.createElement("span");
     name.textContent = item.nama;
     author.append(avatar, name);
-
+ 
     const badge = document.createElement("span");
     badge.className = `badge${item.jenis === "Kritik" ? " kritik" : ""}`;
     badge.textContent = item.jenis;
     const actions = document.createElement("div");
     actions.className = "entry-actions";
     actions.append(badge);
+    {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-button";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Hapus";
+      deleteButton.addEventListener("click", () => deleteFeedback(item.id, deleteButton));
+      actions.append(deleteButton);
+    }
     top.append(author, actions);
     article.append(top);
-
+ 
     const date = new Date(item.created_at);
     if (!Number.isNaN(date.getTime())) {
       const time = document.createElement("time");
@@ -104,7 +112,7 @@ function renderEntries() {
       });
       article.append(time);
     }
-
+ 
     const message = document.createElement("p");
     message.className = "entry-message";
     message.textContent = item.pesan;
@@ -112,13 +120,13 @@ function renderEntries() {
     entriesContainer.append(article);
   }
 }
-
+ 
 async function loadFeedback() {
   if (!isSupabaseConfigured()) {
     feedStatus.textContent = "Hubungkan Supabase: isi Project URL dan publishable key di script.js.";
     return;
   }
-
+ 
   feedStatus.textContent = "Memuat masukan...";
   refreshButton.disabled = true;
   try {
@@ -128,7 +136,7 @@ async function loadFeedback() {
     url.searchParams.set("limit", String(MAX_ENTRIES));
     const response = await fetch(url, { headers: supabaseHeaders() });
     if (!response.ok) throw await responseError(response);
-
+ 
     const items = await response.json();
     if (!Array.isArray(items)) throw new Error("Format daftar masukan tidak sesuai.");
     feedbackItems = items.filter((item) =>
@@ -147,14 +155,42 @@ async function loadFeedback() {
     refreshButton.disabled = false;
   }
 }
-
+ 
+async function deleteFeedback(id, button) {
+  if (!window.confirm("Yakin mau hapus masukan ini?")) return;
+ 
+  button.disabled = true;
+  feedStatus.textContent = "Menghapus masukan...";
+  try {
+    const url = new URL(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`);
+    url.searchParams.set("id", `eq.${id}`);
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: supabaseHeaders({
+        
+        Prefer: "return=representation",
+      }),
+    });
+    if (!response.ok) throw await responseError(response);
+    const deleted = await response.json();
+    if (!deleted.length) throw new Error("Tidak terhapus. Cek izin hapus di SQL.");
+ 
+    feedbackItems = feedbackItems.filter((item) => item.id !== id);
+    renderEntries();
+    feedStatus.textContent = "Masukan berhasil dihapus.";
+  } catch (error) {
+    feedStatus.textContent = `Gagal menghapus: ${error.message}`;
+    button.disabled = false;
+  }
+}
+ 
 messageInput.addEventListener("input", () => {
   count.textContent = `${messageInput.value.length} / 2000`;
 });
-
+ 
 filterInput.addEventListener("change", renderEntries);
 refreshButton.addEventListener("click", loadFeedback);
-
+ 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submission = {
@@ -162,7 +198,7 @@ form.addEventListener("submit", async (event) => {
     jenis: typeInput.value,
     pesan: messageInput.value.trim(),
   };
-
+ 
   if (!submission.nama || !submission.pesan) {
     formStatus.textContent = "Nama pengguna dan pesan tidak boleh kosong.";
     formStatus.className = "form-status error";
@@ -178,7 +214,7 @@ form.addEventListener("submit", async (event) => {
     formStatus.className = "form-status error";
     return;
   }
-
+ 
   submitButton.disabled = true;
   formStatus.textContent = "Mengirim masukan...";
   formStatus.className = "form-status";
@@ -199,7 +235,7 @@ form.addEventListener("submit", async (event) => {
     if (!Array.isArray(inserted) || inserted.length === 0) {
       throw new Error("Server tidak mengonfirmasi penyimpanan masukan.");
     }
-
+ 
     form.reset();
     count.textContent = "0 / 2000";
     formStatus.textContent = "Masukan terkirim dan akan terlihat oleh semua orang.";
@@ -212,5 +248,6 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
-
+ 
 loadFeedback();
+ 
