@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Kirim saran dan kritik, lalu baca masukan dari pengguna lain."
+    />
+    <meta name="theme-color" content="#f4d8c3" />
+    <title>Saran &amp; Kritik — buat sanmusic</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow"></p>
+            <h1 id="page-title">Kirim saran atau kritik buat sanmusic</h1>
+          </div>
+          <p class="intro-copy">
+
+          </p>
+        </section>
+
+        <div class="columns">
+          <section class="panel form-panel" aria-labelledby="form-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="form-title">Bagikan masukan</h2>
+                <p class="panel-hint">Semua kolom wajib diisi.</p>
+              </div>
+            </div>
+
+            <form id="feedback-form">
+              <div class="field">
+                <label for="username">tulis dulu nama lu<span class="required"></span></label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  maxlength="60"
+                  autocomplete="name"
+                  placeholder="Contoh: iksan supriatna"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="feedback-type">Jenis masukan <span class="required">*</span></label>
+                <select id="feedback-type" name="type" required>
+                  <option value="Saran">Saran</option>
+                  <option value="Kritik">Kritik</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="message">Pesan <span class="required">*</span></label>
+                <textarea
+                  id="message"
+                  name="message"
+                  maxlength="2000"
+                  placeholder="Ceritakan saran atau kritikmu dengan jelas..."
+                  required
+                ></textarea>
+                <div class="field-help">
+                  <span>bebas mau nulis apa asal jan nyindir najis ini bukan tempat buat nyindir</span>
+                  <span id="char-count">0 / 2000</span>
+                </div>
+              </div>
+
+              <button class="submit-button" id="submit-button" type="submit">
+                <span>Kirim masukan buat sanmusic</span><span aria-hidden="true">→</span>
+              </button>
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="panel feed-panel" aria-labelledby="feed-title">
+            <div class="feed-header">
+              <div class="feed-heading-row">
+                <div class="feed-title-wrap">
+                  <h2 id="feed-title">Masukan</h2>
+                  <span class="count" id="entry-count">0</span>
+                </div>
+                <div class="feed-actions">
+                  <label class="sr-only" for="filter-type">Filter jenis masukan</label>
+                  <select class="filter" id="filter-type" aria-label="Filter jenis masukan">
+                    <option value="Semua">Semua</option>
+                    <option value="Saran">Saran</option>
+                    <option value="Kritik">Kritik</option>
+                  </select>
+                  <button class="refresh-button" id="refresh-button" type="button" aria-label="Muat ulang masukan" title="Muat ulang">↻</button>
+                </div>
+              </div>
+              <p class="feed-status" id="feed-status" role="status" aria-live="polite">Menyiapkan koneksi...</p>
+            </div>
+            <div class="entries" id="entries" aria-live="polite"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer>mksh</footer>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
